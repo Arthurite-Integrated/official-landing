@@ -101,7 +101,7 @@ describe("BlogList", () => {
     render(<BlogList posts={posts} />);
 
     for (const post of posts) {
-      expect(screen.getByRole("link", {name: post.title})).toHaveAttribute("href", `/blog/${post.slug}`);
+      expect(screen.getByRole("link", {name: post.title})).toHaveAttribute("href", `/${post.slug}`);
     }
   });
 

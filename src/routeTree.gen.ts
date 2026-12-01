@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as BlogRouteRouteImport } from './routes/blog/route'
 import { Route as CareersRouteImport } from './routes/careers'
@@ -19,7 +20,6 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ServicesRouteRouteImport } from './routes/services/route'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
-import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as EventsSlugRouteImport } from './routes/events/$slug'
 import { Route as ServicesIndexRouteImport } from './routes/services/index'
@@ -28,6 +28,11 @@ import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugRoute = SlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -75,11 +80,6 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
   path: '/',
   getParentRoute: () => BlogRouteRoute,
 } as any)
-const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => BlogRouteRoute,
-} as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -106,12 +106,12 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRouteRouteWithChildren
   '/events': typeof EventsRouteRouteWithChildren
   '/services': typeof ServicesRouteRouteWithChildren
+  '/$slug': typeof SlugRoute
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
   '/mcp': typeof McpRoute
   '/unsubscribe': typeof UnsubscribeRoute
-  '/blog/$slug': typeof BlogSlugRoute
   '/events/$slug': typeof EventsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -120,12 +120,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
   '/mcp': typeof McpRoute
   '/unsubscribe': typeof UnsubscribeRoute
-  '/blog/$slug': typeof BlogSlugRoute
   '/events/$slug': typeof EventsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -138,12 +138,12 @@ export interface FileRoutesById {
   '/blog': typeof BlogRouteRouteWithChildren
   '/events': typeof EventsRouteRouteWithChildren
   '/services': typeof ServicesRouteRouteWithChildren
+  '/$slug': typeof SlugRoute
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
   '/mcp': typeof McpRoute
   '/unsubscribe': typeof UnsubscribeRoute
-  '/blog/$slug': typeof BlogSlugRoute
   '/events/$slug': typeof EventsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -157,12 +157,12 @@ export interface FileRouteTypes {
     | '/blog'
     | '/events'
     | '/services'
+    | '/$slug'
     | '/about'
     | '/careers'
     | '/contact'
     | '/mcp'
     | '/unsubscribe'
-    | '/blog/$slug'
     | '/events/$slug'
     | '/services/$slug'
     | '/blog/'
@@ -171,12 +171,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$slug'
     | '/about'
     | '/careers'
     | '/contact'
     | '/mcp'
     | '/unsubscribe'
-    | '/blog/$slug'
     | '/events/$slug'
     | '/services/$slug'
     | '/blog'
@@ -188,12 +188,12 @@ export interface FileRouteTypes {
     | '/blog'
     | '/events'
     | '/services'
+    | '/$slug'
     | '/about'
     | '/careers'
     | '/contact'
     | '/mcp'
     | '/unsubscribe'
-    | '/blog/$slug'
     | '/events/$slug'
     | '/services/$slug'
     | '/blog/'
@@ -206,6 +206,7 @@ export interface RootRouteChildren {
   BlogRouteRoute: typeof BlogRouteRouteWithChildren
   EventsRouteRoute: typeof EventsRouteRouteWithChildren
   ServicesRouteRoute: typeof ServicesRouteRouteWithChildren
+  SlugRoute: typeof SlugRoute
   AboutRoute: typeof AboutRoute
   CareersRoute: typeof CareersRoute
   ContactRoute: typeof ContactRoute
@@ -220,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug': {
+      id: '/$slug'
+      path: '/$slug'
+      fullPath: '/$slug'
+      preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -285,13 +293,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof BlogRouteRoute
     }
-    '/blog/$slug': {
-      id: '/blog/$slug'
-      path: '/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof BlogSlugRouteImport
-      parentRoute: typeof BlogRouteRoute
-    }
     '/events/': {
       id: '/events/'
       path: '/'
@@ -324,12 +325,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface BlogRouteRouteChildren {
-  BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
 }
 
 const BlogRouteRouteChildren: BlogRouteRouteChildren = {
-  BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
 }
 
@@ -370,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRouteRoute: BlogRouteRouteWithChildren,
   EventsRouteRoute: EventsRouteRouteWithChildren,
   ServicesRouteRoute: ServicesRouteRouteWithChildren,
+  SlugRoute: SlugRoute,
   AboutRoute: AboutRoute,
   CareersRoute: CareersRoute,
   ContactRoute: ContactRoute,

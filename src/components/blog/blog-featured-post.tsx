@@ -16,7 +16,7 @@ export function BlogFeaturedPost({post}: BlogFeaturedPostProps) {
       <div className="flex flex-col gap-4">
         <PostMeta category={post.category} date={post.date} />
         <h2 className="text-3xl leading-tight font-medium tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-4xl">
-          <Link to="/blog/$slug" params={{slug: post.slug}} className="after:absolute after:inset-0">
+          <Link to="/$slug" params={{slug: post.slug}} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h2>

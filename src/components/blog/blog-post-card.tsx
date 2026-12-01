@@ -16,7 +16,7 @@ export function BlogPostCard({post}: BlogPostCardProps) {
       <div className="flex flex-col gap-3">
         <PostMeta category={post.category} date={post.date} />
         <h3 className="text-xl leading-snug font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
-          <Link to="/blog/$slug" params={{slug: post.slug}} className="after:absolute after:inset-0">
+          <Link to="/$slug" params={{slug: post.slug}} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h3>
