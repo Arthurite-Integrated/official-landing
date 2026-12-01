@@ -8,6 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 import mdx from "fumadocs-mdx/vite";
 
 import * as MdxConfig from "./source.config.ts";
+import {getBlogPrerenderPages} from "./src/lib/blog/prerender-pages.ts";
 
 const config = defineConfig({
   fmt: {
@@ -86,8 +87,8 @@ const config = defineConfig({
     mdx(MdxConfig),
     tailwindcss(),
     tanstackStart({
-      // /unsubscribe has no inbound link, so it is listed. Post pages are not listed: crawlLinks discovers every /blog/$slug from the links on /blog.
-      pages: [{path: "/"}, {path: "/about"}, {path: "/blog"}, {path: "/unsubscribe"}],
+      // /unsubscribe has no inbound link, so it is listed. Blog post pages are listed explicitly because /blog is paginated and crawlLinks only sees page 1.
+      pages: [{path: "/"}, {path: "/about"}, {path: "/blog"}, {path: "/unsubscribe"}, ...getBlogPrerenderPages()],
       prerender: {enabled: true, crawlLinks: true},
     }),
     viteReact(),

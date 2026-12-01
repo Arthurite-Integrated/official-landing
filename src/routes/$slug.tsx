@@ -3,7 +3,7 @@ import {createFileRoute} from "@tanstack/react-router";
 import {BlogPostView} from "#/components/blog/blog-post-view.tsx";
 import {loadBlogPost} from "#/lib/blog/loader.ts";
 
-export const Route = createFileRoute("/blog/$slug")({
+export const Route = createFileRoute("/$slug")({
   loader: ({params}) => loadBlogPost({data: params.slug}),
   head: ({loaderData}) => ({
     meta:
