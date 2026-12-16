@@ -16,6 +16,7 @@ import { Route as BlogRouteRouteImport } from './routes/blog/route'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EventsRouteRouteImport } from './routes/events/route'
+import { Route as FestiveWinRouteImport } from './routes/festive-win'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ServicesRouteRouteImport } from './routes/services/route'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
@@ -58,6 +59,11 @@ const ContactRoute = ContactRouteImport.update({
 const EventsRouteRoute = EventsRouteRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FestiveWinRoute = FestiveWinRouteImport.update({
+  id: '/festive-win',
+  path: '/festive-win',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/festive-win': typeof FestiveWinRoute
   '/mcp': typeof McpRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/events/$slug': typeof EventsSlugRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/festive-win': typeof FestiveWinRoute
   '/mcp': typeof McpRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/events/$slug': typeof EventsSlugRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/festive-win': typeof FestiveWinRoute
   '/mcp': typeof McpRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/events/$slug': typeof EventsSlugRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/careers'
     | '/contact'
+    | '/festive-win'
     | '/mcp'
     | '/unsubscribe'
     | '/events/$slug'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/careers'
     | '/contact'
+    | '/festive-win'
     | '/mcp'
     | '/unsubscribe'
     | '/events/$slug'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/careers'
     | '/contact'
+    | '/festive-win'
     | '/mcp'
     | '/unsubscribe'
     | '/events/$slug'
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CareersRoute: typeof CareersRoute
   ContactRoute: typeof ContactRoute
+  FestiveWinRoute: typeof FestiveWinRoute
   McpRoute: typeof McpRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
 }
@@ -263,6 +276,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/events'
       preLoaderRoute: typeof EventsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/festive-win': {
+      id: '/festive-win'
+      path: '/festive-win'
+      fullPath: '/festive-win'
+      preLoaderRoute: typeof FestiveWinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -373,6 +393,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CareersRoute: CareersRoute,
   ContactRoute: ContactRoute,
+  FestiveWinRoute: FestiveWinRoute,
   McpRoute: McpRoute,
   UnsubscribeRoute: UnsubscribeRoute,
 }
