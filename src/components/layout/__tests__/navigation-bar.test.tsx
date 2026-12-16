@@ -105,6 +105,19 @@ describe("NavigationBar", () => {
     expect(screen.getByRole("navigation")).toHaveAttribute("data-state", "solid");
   });
 
+  it("immediately switches to solid mode when navigating from / to /about without waiting for rAF", () => {
+    appendHeroBoundary();
+    const {rerender} = render(<NavigationBar />);
+    expect(screen.getByRole("navigation")).toHaveAttribute("data-state", "overlay");
+
+    locationState.pathname = "/about";
+    rerender(<NavigationBar />);
+
+    expect(screen.getByRole("navigation")).toHaveAttribute("data-state", "solid");
+    expect(screen.getAllByRole("link")[1]).toHaveClass("text-primary");
+    expect(screen.getByRole("button", {name: "Book Free"})).toHaveClass("bg-primary");
+  });
+
   function appendHeroBoundary() {
     const boundary = document.createElement("div");
     boundary.id = HERO_SCROLL_BOUNDARY_ID;
