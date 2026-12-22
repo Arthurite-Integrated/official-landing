@@ -1,5 +1,5 @@
 import {useState, type FormEvent} from "react";
-import {ArrowRight} from "lucide-react";
+import {ArrowRight, ChevronDown} from "lucide-react";
 import {z} from "zod";
 
 import {TurnstileWidget} from "#/components/festive/turnstile-widget.tsx";
@@ -7,6 +7,7 @@ import {Input} from "#/components/ui/input.tsx";
 import {claimFestiveGift} from "#/lib/api/endpoints.ts";
 import {markGiftClaimed} from "#/lib/festive/gift-state.ts";
 
+const SOCIAL_PLATFORMS = ["Instagram", "TikTok", "X (Twitter)", "LinkedIn", "Facebook"] as const;
 const emailSchema = z.email();
 
 type FestiveClaimFormProps = {
@@ -42,6 +43,33 @@ function FestiveField({id, label, type, value, placeholder, required, onChange}:
   );
 }
 
+function SocialPlatformSelect({value, onChange}: {readonly value: string; readonly onChange: (value: string) => void}) {
+  return (
+    <div>
+      <label htmlFor="festive-platform" className="block text-sm font-medium text-foreground">
+        Social media platform
+      </label>
+      <div className="relative mt-1.5">
+        <select
+          id="festive-platform"
+          required
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-11 w-full appearance-none rounded-xl border border-foreground/15 bg-foam px-3 pr-10 text-sm text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+        >
+          <option value="">Select platform</option>
+          {SOCIAL_PLATFORMS.map((platform) => (
+            <option key={platform} value={platform}>
+              {platform}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-foreground/50" aria-hidden />
+      </div>
+    </div>
+  );
+}
+
 function FestiveSubmitButton({submitting}: {readonly submitting: boolean}) {
   return (
     <button
@@ -55,25 +83,39 @@ function FestiveSubmitButton({submitting}: {readonly submitting: boolean}) {
   );
 }
 
-export function FestiveClaimForm({onSuccess}: FestiveClaimFormProps) {
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [captchaToken, setCaptchaToken] = useState("");
+function validateClaim(email: string, socialPlatform: string, socialHandle: string): string | null {
+  if (!emailSchema.safeParse(email.trim()).success) {
+    return "Please enter a valid email address.";
+  }
+  if (!socialPlatform) {
+    return "Please select the social media platform where you shared your win.";
+  }
+  if (!socialHandle.trim()) {
+    return "Please enter your social media username.";
+  }
+  return null;
+}
+
+function useClaimSubmission(onSuccess: () => void) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const parsed = emailSchema.safeParse(email.trim());
-    if (!parsed.success) {
-      setError("Please enter a valid email address.");
+  const submit = async (payload: {email: string; name: string; socialPlatform: string; socialHandle: string; captchaToken: string}) => {
+    const validationError = validateClaim(payload.email, payload.socialPlatform, payload.socialHandle);
+    if (validationError !== null) {
+      setError(validationError);
       return;
     }
-
     setError(null);
     setSubmitting(true);
     try {
-      await claimFestiveGift({email: parsed.data, name: name.trim() || undefined, captchaToken});
+      await claimFestiveGift({
+        email: payload.email.trim(),
+        name: payload.name.trim() || undefined,
+        socialPlatform: payload.socialPlatform,
+        socialHandle: payload.socialHandle.trim(),
+        captchaToken: payload.captchaToken,
+      });
       markGiftClaimed();
       onSuccess();
     } catch (err) {
@@ -81,6 +123,22 @@ export function FestiveClaimForm({onSuccess}: FestiveClaimFormProps) {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  return {error, submitting, submit};
+}
+
+export function FestiveClaimForm({onSuccess}: FestiveClaimFormProps) {
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [socialPlatform, setSocialPlatform] = useState("");
+  const [socialHandle, setSocialHandle] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const {error, submitting, submit} = useClaimSubmission(onSuccess);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void submit({email, name, socialPlatform, socialHandle, captchaToken});
   };
 
   return (
@@ -95,6 +153,18 @@ export function FestiveClaimForm({onSuccess}: FestiveClaimFormProps) {
         onChange={setEmail}
       />
       <FestiveField id="festive-name" label="Full Name (optional)" type="text" value={name} placeholder="Jane Doe" onChange={setName} />
+      <SocialPlatformSelect value={socialPlatform} onChange={setSocialPlatform} />
+      {socialPlatform === "" ? null : (
+        <FestiveField
+          id="festive-handle"
+          label={`${socialPlatform} username`}
+          type="text"
+          value={socialHandle}
+          placeholder="@yourhandle"
+          required
+          onChange={setSocialHandle}
+        />
+      )}
       <TurnstileWidget onToken={setCaptchaToken} />
 
       {error === null ? null : (

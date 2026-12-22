@@ -200,6 +200,8 @@ export type ApiInternshipPayload = z.infer<typeof internshipPayloadSchema>;
 export const festiveClaimPayloadSchema = z.object({
   email: z.email(),
   name: z.string().optional(),
+  socialPlatform: z.string().min(1),
+  socialHandle: z.string().min(1),
   captchaToken: z.string(),
 });
 export type ApiFestiveClaimPayload = z.infer<typeof festiveClaimPayloadSchema>;

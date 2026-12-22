@@ -34,8 +34,8 @@ describe("useFestiveGift", () => {
     expect(window.sessionStorage.getItem("visited_pages")).toBeNull();
   });
 
-  it("waits for both 5s and user interaction on the 4th page when the 60% luck roll succeeds", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.3);
+  it("waits for both 5s and user interaction on the 4th page when the 20% luck roll succeeds", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.15);
     window.sessionStorage.setItem("visited_pages", JSON.stringify(["/", "/services", "/careers"]));
     currentPathname = "/about";
     const {result} = renderHook(() => useFestiveGift());
@@ -55,8 +55,8 @@ describe("useFestiveGift", () => {
     expect(result.current.showGift).toBe(true);
   });
 
-  it("does not show the popup on the 4th page when the 60% luck roll misses", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.75);
+  it("does not show the popup on the 4th page when the 20% luck roll misses", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
     window.sessionStorage.setItem("visited_pages", JSON.stringify(["/", "/services", "/careers"]));
     currentPathname = "/about";
     const {result} = renderHook(() => useFestiveGift());

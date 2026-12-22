@@ -5,7 +5,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CLAIM_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const MAX_REQUESTS_PER_HOUR = 5;
 const RATE_LIMIT_WINDOW_MS = 3_600_000;
-const NOTIFY_EMAILS = ["kehindeu13@gmail.com", "bellolateefatoluwatobiloba@gmail.com"];
+const NOTIFY_EMAILS = ["kehindeu13@gmail.com"];
 const RESEND_FROM = "Arthurite Festive <onboarding@resend.dev>";
 
 function corsHeaders(): Record<string, string> {
@@ -75,15 +75,22 @@ async function checkRateLimit(supabase: ReturnType<typeof createClient>, ip: str
   return true;
 }
 
-async function notifyAdminEmail(
-  winnerEmail: string,
-  winnerName: string,
-  prizeName: string,
-  prizeType: string,
-  claimCode: string
-): Promise<boolean> {
+type WinnerNotification = {
+  winnerEmail: string;
+  winnerName: string;
+  socialPlatform: string;
+  socialHandle: string;
+  prizeName: string;
+  prizeType: string;
+  claimCode: string;
+};
+
+async function notifyAdminEmail(info: WinnerNotification): Promise<boolean> {
   const apiKey = Deno.env.get("RESEND_API_KEY");
-  if (!apiKey) return false;
+  if (!apiKey) {
+    console.error("RESEND_API_KEY is not configured in Edge Function secrets.");
+    return false;
+  }
   const override = Deno.env.get("NOTIFY_EMAIL");
   const recipients = override
     ? override
@@ -97,19 +104,24 @@ async function notifyAdminEmail(
     body: JSON.stringify({
       from: RESEND_FROM,
       to: recipients,
-      subject: `New Festive Winner: ${prizeName} (${claimCode})`,
+      subject: `New Festive Winner: ${info.prizeName} (${info.claimCode})`,
       text: [
         "A visitor just won the Arthurite Festive Gift Hunt!",
         "",
-        `Winner Email: ${winnerEmail}`,
-        `Winner Name: ${winnerName || "(not provided)"}`,
-        `Prize Won: ${prizeName} (${prizeType})`,
-        `Claim Code: ${claimCode}`,
+        `Winner Email: ${info.winnerEmail}`,
+        `Winner Name: ${info.winnerName || "(not provided)"}`,
+        `Social Platform: ${info.socialPlatform}`,
+        `Social Username: ${info.socialHandle}`,
+        `Prize Won: ${info.prizeName} (${info.prizeType})`,
+        `Claim Code: ${info.claimCode}`,
         "",
-        "Please reach out to them with their prize details.",
+        "Please verify their post and reach out to them with their prize details.",
       ].join("\n"),
     }),
   });
+  if (!res.ok) {
+    console.error("Resend API error:", res.status, await res.text());
+  }
   return res.ok;
 }
 
@@ -133,11 +145,16 @@ Deno.serve(async (req: Request) => {
     .trim()
     .toLowerCase();
   const name = String(body.name ?? "").trim();
+  const socialPlatform = String(body.socialPlatform ?? "").trim();
+  const socialHandle = String(body.socialHandle ?? "").trim();
   const captchaToken = String(body.captchaToken ?? body.captcha_token ?? "");
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
   if (!EMAIL_PATTERN.test(email)) {
     return errorResponse(400, "Please provide a valid email address.", "invalid_email");
+  }
+  if (!socialPlatform || !socialHandle) {
+    return errorResponse(400, "Please select your social media platform and enter your username.", "missing_social");
   }
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -153,6 +170,8 @@ Deno.serve(async (req: Request) => {
     p_name: name,
     p_ip_address: ip,
     p_claim_code: generateClaimCode(),
+    p_social_platform: socialPlatform,
+    p_social_handle: socialHandle,
   });
 
   if (rpcError || !draw) {
@@ -165,7 +184,15 @@ Deno.serve(async (req: Request) => {
     return errorResponse(410, "All festive prizes have been claimed!", "out_of_stock");
   }
 
-  const emailSent = await notifyAdminEmail(email, name, draw.prize_name, draw.prize_type, draw.claim_code);
+  const emailSent = await notifyAdminEmail({
+    winnerEmail: email,
+    winnerName: name,
+    socialPlatform,
+    socialHandle,
+    prizeName: draw.prize_name,
+    prizeType: draw.prize_type,
+    claimCode: draw.claim_code,
+  });
   if (emailSent) {
     await supabase.from("festive_claims").update({email_sent: true}).eq("id", draw.claim_id);
   }
