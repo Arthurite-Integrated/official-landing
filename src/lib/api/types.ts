@@ -197,4 +197,17 @@ export const internshipPayloadSchema = z.object({
 });
 export type ApiInternshipPayload = z.infer<typeof internshipPayloadSchema>;
 
+export const festiveClaimPayloadSchema = z.object({
+  email: z.email(),
+  name: z.string().optional(),
+  captchaToken: z.string(),
+});
+export type ApiFestiveClaimPayload = z.infer<typeof festiveClaimPayloadSchema>;
+
+export const festiveClaimResultSchema = z.object({
+  message: z.string(),
+  prizeType: z.enum(["cash", "merch", "consolation"]).optional(),
+});
+export type ApiFestiveClaimResult = z.infer<typeof festiveClaimResultSchema>;
+
 export const createdDataSchema = z.unknown();

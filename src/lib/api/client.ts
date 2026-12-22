@@ -41,7 +41,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function apiUrl(path: string, query?: Record<string, string | number | undefined>): string {
-  const url = new URL(`${apiBaseUrl()}${path}`);
+  const base = path.startsWith("http://") || path.startsWith("https://") ? path : `${apiBaseUrl()}${path}`;
+  const url = new URL(base);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined) url.searchParams.set(key, String(value));
   }

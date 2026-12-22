@@ -57,7 +57,19 @@ const config = defineConfig({
       "eslint/max-classes-per-file": ["error", 1],
       "vite-plus/prefer-vite-plus-imports": "error",
     },
-    ignorePatterns: ["*.html", "docker", "public", "__tests__", "*.test.*", "*.spec.*", "*.ct.*", "*.gen.ts", ".source", "dist"],
+    ignorePatterns: [
+      "*.html",
+      "docker",
+      "supabase",
+      "public",
+      "__tests__",
+      "*.test.*",
+      "*.spec.*",
+      "*.ct.*",
+      "*.gen.ts",
+      ".source",
+      "dist",
+    ],
     options: {
       typeAware: true,
       typeCheck: true,
@@ -88,7 +100,7 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart({
       // /unsubscribe has no inbound link, so it is listed. Blog post pages are listed explicitly because /blog is paginated and crawlLinks only sees page 1.
-      pages: [{path: "/"}, {path: "/about"}, {path: "/blog"}, {path: "/unsubscribe"}, ...getBlogPrerenderPages()],
+      pages: [{path: "/"}, {path: "/about"}, {path: "/blog"}, {path: "/festive-win"}, {path: "/unsubscribe"}, ...getBlogPrerenderPages()],
       prerender: {enabled: true, crawlLinks: true},
     }),
     viteReact(),

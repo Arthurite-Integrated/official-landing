@@ -17,9 +17,11 @@ import {
   uploadResultSchema,
   type ApiContactPayload,
   type ApiEventRegistrationPayload,
+  type ApiFestiveClaimPayload,
   type ApiInternshipPayload,
   type ApiJobApplicationPayload,
   type ApiUploadResult,
+  festiveClaimResultSchema,
 } from "#/lib/api/types.ts";
 
 const PAGE_SIZE = 100;
@@ -187,4 +189,9 @@ export function subscribeToNewsletter(email: string) {
 
 export function unsubscribeFromNewsletter(email: string) {
   return apiRequest("/newsletter/unsubscribe", {method: "POST", body: {email}, schema: createdDataSchema});
+}
+
+export function claimFestiveGift(payload: ApiFestiveClaimPayload) {
+  const target = import.meta.env.VITE_FESTIVE_CLAIM_URL || "/festive-claim";
+  return apiRequest(target, {method: "POST", body: payload, schema: festiveClaimResultSchema});
 }

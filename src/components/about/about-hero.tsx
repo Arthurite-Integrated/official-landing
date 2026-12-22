@@ -18,7 +18,7 @@ export function AboutHero() {
             efficiency.
           </p>
         </div>
-
+        ``
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <Link to="/contact" className={`${PILL} bg-primary text-white hover:bg-primary/90`}>
             Work with us
