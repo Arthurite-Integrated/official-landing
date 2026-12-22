@@ -40,7 +40,7 @@ describe("FestiveWinView", () => {
   });
 
   it("submits the claim form, persists gift_claimed, and shows confirmation", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({delay: null});
     window.sessionStorage.setItem("gift_unlocked", "true");
     claimFestiveGiftMock.mockResolvedValue({
       message: "Your festive gift has been sent to your email!",
@@ -54,11 +54,15 @@ describe("FestiveWinView", () => {
 
     await user.type(screen.getByLabelText(/email/i), "ada@example.com");
     await user.type(screen.getByLabelText(/full name/i), "Ada Okafor");
+    await user.selectOptions(screen.getByLabelText(/social media platform/i), "Instagram");
+    await user.type(screen.getByLabelText(/instagram username/i), "@adaokafor");
     await user.click(screen.getByRole("button", {name: /claim/i}));
 
     expect(claimFestiveGiftMock).toHaveBeenCalledWith({
       email: "ada@example.com",
       name: "Ada Okafor",
+      socialPlatform: "Instagram",
+      socialHandle: "@adaokafor",
       captchaToken: "",
     });
     expect(await screen.findByText(/you're in/i)).toBeInTheDocument();
@@ -66,7 +70,7 @@ describe("FestiveWinView", () => {
   });
 
   it("displays an error message when the API rejects the claim", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({delay: null});
     window.sessionStorage.setItem("gift_unlocked", "true");
     claimFestiveGiftMock.mockRejectedValue(new Error("This email has already claimed a festive gift."));
 
@@ -76,6 +80,8 @@ describe("FestiveWinView", () => {
     expect(screen.getByText(/take a screenshot of this page and share/i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/email/i), "ada@example.com");
+    await user.selectOptions(screen.getByLabelText(/social media platform/i), "X (Twitter)");
+    await user.type(screen.getByLabelText(/username/i), "@ada");
     await user.click(screen.getByRole("button", {name: /claim/i}));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/already claimed/i);
