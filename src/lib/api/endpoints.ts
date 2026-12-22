@@ -192,5 +192,6 @@ export function unsubscribeFromNewsletter(email: string) {
 }
 
 export function claimFestiveGift(payload: ApiFestiveClaimPayload) {
-  return apiRequest("/festive-claim", {method: "POST", body: payload, schema: festiveClaimResultSchema});
+  const target = import.meta.env.VITE_FESTIVE_CLAIM_URL || "/festive-claim";
+  return apiRequest(target, {method: "POST", body: payload, schema: festiveClaimResultSchema});
 }
