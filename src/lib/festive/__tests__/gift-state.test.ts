@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it} from "vite-plus/test";
+import {beforeEach, describe, expect, it, vi} from "vite-plus/test";
 
 import {
   hasVisitedAllRequiredPages,
@@ -42,6 +42,8 @@ describe("isCampaignActive", () => {
     expect(isCampaignActive(new Date("2027-01-01T00:00:00Z"), start, end)).toBe(false);
     expect(isCampaignActive(new Date("2026-12-15T12:00:00Z"), undefined, end)).toBe(false);
     expect(isCampaignActive(new Date("2026-12-15T12:00:00Z"), start, undefined)).toBe(false);
+    expect(isCampaignActive(new Date("2026-12-15T12:00:00Z"), "invalid-date", end)).toBe(false);
+    expect(isCampaignActive(new Date("2026-12-15T12:00:00Z"), start, "invalid-date")).toBe(false);
   });
 });
 
@@ -83,13 +85,31 @@ describe("festive sessionStorage persistence", () => {
 
     expect(readFestiveState().visitedPages).toEqual([]);
   });
+
+  it("returns empty visitedPages when sessionStorage contains malformed or non-array data", () => {
+    window.sessionStorage.setItem("visited_pages", "{bad-json");
+    expect(readFestiveState().visitedPages).toEqual([]);
+
+    window.sessionStorage.setItem("visited_pages", JSON.stringify({not: "an-array"}));
+    expect(readFestiveState().visitedPages).toEqual([]);
+  });
+
+  it("returns empty state when window is undefined (SSR)", () => {
+    vi.stubGlobal("window", undefined);
+    try {
+      expect(readFestiveState()).toEqual({visitedPages: [], giftUnlocked: false, giftClaimed: false});
+      expect(recordVisitedPage("/")).toEqual({visitedPages: [], giftUnlocked: false, giftClaimed: false});
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe("shouldTriggerLuckySpawn", () => {
-  it("triggers with 1% probability based on the random roll", () => {
+  it("triggers with 10% probability based on the random roll", () => {
     expect(shouldTriggerLuckySpawn(0)).toBe(true);
-    expect(shouldTriggerLuckySpawn(0.009)).toBe(true);
-    expect(shouldTriggerLuckySpawn(0.01)).toBe(false);
+    expect(shouldTriggerLuckySpawn(0.09)).toBe(true);
+    expect(shouldTriggerLuckySpawn(0.1)).toBe(false);
     expect(shouldTriggerLuckySpawn(0.99)).toBe(false);
   });
 });
