@@ -2,7 +2,16 @@ import {useState} from "react";
 import {useNavigate} from "@tanstack/react-router";
 import {ArrowRight, Gift, PartyPopper, Sparkles, X} from "lucide-react";
 
+import {cn} from "@/lib/utils";
 import {markGiftUnlocked} from "#/lib/festive/gift-state.ts";
+
+const SAFE_POSITIONS = [
+  "bottom-6 left-5 sm:bottom-8 sm:left-8",
+  "bottom-20 right-5 sm:bottom-20 sm:right-8",
+  "top-24 right-5 sm:top-24 sm:right-8",
+  "top-1/2 left-4 -translate-y-1/2 sm:left-6",
+  "top-1/2 right-4 -translate-y-1/2 sm:right-6",
+] as const;
 
 type FestiveGiftBadgeProps = {
   readonly visible: boolean;
@@ -30,19 +39,25 @@ function FestiveGiftEmblem() {
   );
 }
 
-export function FestiveGiftBadge({visible}: FestiveGiftBadgeProps) {
-  const navigate = useNavigate();
-  const [dismissed, setDismissed] = useState(false);
+function HiddenGiftBox({positionClass, onOpen}: {readonly positionClass: string; readonly onOpen: () => void}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label="Open hidden festive gift box"
+      title="You found something!"
+      className={cn(
+        "fixed z-50 grid size-11 cursor-pointer place-items-center rounded-xl border border-palm/45 bg-sea-ink/90 text-palm shadow-lg ring-1 ring-primary/30 backdrop-blur-sm transition-transform duration-200 hover:scale-110 hover:text-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95",
+        positionClass
+      )}
+    >
+      <span aria-hidden className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-300 motion-safe:animate-ping" />
+      <Gift className="size-5" aria-hidden />
+    </button>
+  );
+}
 
-  if (!visible || dismissed) {
-    return null;
-  }
-
-  const handleClaim = () => {
-    markGiftUnlocked();
-    void navigate({to: "/festive-win"});
-  };
-
+function CelebrationPopup({onClaim, onClose}: {readonly onClaim: () => void; readonly onClose: () => void}) {
   return (
     <div
       role="dialog"
@@ -54,7 +69,7 @@ export function FestiveGiftBadge({visible}: FestiveGiftBadgeProps) {
         <FestiveConfettiDots />
         <button
           type="button"
-          onClick={() => setDismissed(true)}
+          onClick={onClose}
           aria-label="Close festive popup"
           className="absolute top-4 right-4 z-10 grid size-9 cursor-pointer place-items-center rounded-full text-foam/60 transition-colors hover:bg-white/10 hover:text-foam"
         >
@@ -72,7 +87,7 @@ export function FestiveGiftBadge({visible}: FestiveGiftBadgeProps) {
 
         <button
           type="button"
-          onClick={handleClaim}
+          onClick={onClaim}
           aria-label="Open festive gift"
           className="relative z-10 mt-8 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-white shadow-lg transition-transform duration-200 hover:scale-[1.02] hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-palm"
         >
@@ -82,4 +97,26 @@ export function FestiveGiftBadge({visible}: FestiveGiftBadgeProps) {
       </div>
     </div>
   );
+}
+
+export function FestiveGiftBadge({visible}: FestiveGiftBadgeProps) {
+  const navigate = useNavigate();
+  const [opened, setOpened] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [positionClass] = useState(() => SAFE_POSITIONS[Math.floor(Math.random() * SAFE_POSITIONS.length)]!);
+
+  if (!visible || dismissed) {
+    return null;
+  }
+
+  if (!opened) {
+    return <HiddenGiftBox positionClass={positionClass} onOpen={() => setOpened(true)} />;
+  }
+
+  const handleClaim = () => {
+    markGiftUnlocked();
+    void navigate({to: "/festive-win"});
+  };
+
+  return <CelebrationPopup onClaim={handleClaim} onClose={() => setDismissed(true)} />;
 }

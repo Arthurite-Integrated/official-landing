@@ -19,14 +19,25 @@ describe("FestiveGiftBadge", () => {
   it("does not render when visible is false", () => {
     render(<FestiveGiftBadge visible={false} />);
 
-    expect(screen.queryByRole("button", {name: /festive gift/i})).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", {name: /hidden festive gift box/i})).not.toBeInTheDocument();
   });
 
-  it("unlocks the gift and navigates to /festive-win when clicked", async () => {
+  it("renders the small hidden box first and opens the celebration popup on click", async () => {
     const user = userEvent.setup();
     render(<FestiveGiftBadge visible={true} />);
 
-    await user.click(screen.getByRole("button", {name: /festive gift/i}));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", {name: /hidden festive gift box/i}));
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("unlocks the gift and navigates to /festive-win when claiming from the popup", async () => {
+    const user = userEvent.setup();
+    render(<FestiveGiftBadge visible={true} />);
+
+    await user.click(screen.getByRole("button", {name: /hidden festive gift box/i}));
+    await user.click(screen.getByRole("button", {name: /open festive gift/i}));
 
     expect(window.sessionStorage.getItem("gift_unlocked")).toBe("true");
     expect(navigateMock).toHaveBeenCalledWith({to: "/festive-win"});
@@ -36,6 +47,7 @@ describe("FestiveGiftBadge", () => {
     const user = userEvent.setup();
     render(<FestiveGiftBadge visible={true} />);
 
+    await user.click(screen.getByRole("button", {name: /hidden festive gift box/i}));
     await user.click(screen.getByRole("button", {name: /close festive popup/i}));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
