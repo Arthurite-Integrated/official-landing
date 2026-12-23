@@ -100,7 +100,15 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart({
       // /unsubscribe has no inbound link, so it is listed. Blog post pages are listed explicitly because /blog is paginated and crawlLinks only sees page 1.
-      pages: [{path: "/"}, {path: "/about"}, {path: "/blog"}, {path: "/festive-win"}, {path: "/unsubscribe"}, ...getBlogPrerenderPages()],
+      pages: [
+        {path: "/"},
+        {path: "/about"},
+        {path: "/aws-managed-services"},
+        {path: "/blog"},
+        {path: "/festive-win"},
+        {path: "/unsubscribe"},
+        ...getBlogPrerenderPages(),
+      ],
       prerender: {enabled: true, crawlLinks: true},
     }),
     viteReact(),
