@@ -106,10 +106,10 @@ describe("festive sessionStorage persistence", () => {
 });
 
 describe("shouldTriggerLuckySpawn", () => {
-  it("triggers with 1% probability based on the random roll", () => {
+  it("triggers with 10% probability based on the random roll", () => {
     expect(shouldTriggerLuckySpawn(0)).toBe(true);
-    expect(shouldTriggerLuckySpawn(0.009)).toBe(true);
-    expect(shouldTriggerLuckySpawn(0.01)).toBe(false);
+    expect(shouldTriggerLuckySpawn(0.09)).toBe(true);
+    expect(shouldTriggerLuckySpawn(0.1)).toBe(false);
     expect(shouldTriggerLuckySpawn(0.99)).toBe(false);
   });
 });
