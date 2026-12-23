@@ -34,8 +34,8 @@ describe("useFestiveGift", () => {
     expect(window.sessionStorage.getItem("visited_pages")).toBeNull();
   });
 
-  it("waits for both 5s and user interaction on the 4th page when the 40% luck roll succeeds", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.35);
+  it("waits for both 5s and user interaction on the 4th page when the 1% luck roll succeeds", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.005);
     window.sessionStorage.setItem("visited_pages", JSON.stringify(["/", "/services", "/careers"]));
     currentPathname = "/about";
     const {result} = renderHook(() => useFestiveGift());
