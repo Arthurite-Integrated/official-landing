@@ -33,7 +33,10 @@ function generateClaimCode(): string {
   return `FEST-${suffix}`;
 }
 
+const CAMPAIGN_PAUSED = true;
+
 function isCampaignActive(now: Date): boolean {
+  if (CAMPAIGN_PAUSED) return false;
   const startRaw = Deno.env.get("CAMPAIGN_START");
   const endRaw = Deno.env.get("CAMPAIGN_END");
   if (!startRaw || !endRaw) return true;
