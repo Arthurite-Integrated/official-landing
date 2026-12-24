@@ -5,8 +5,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CLAIM_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const MAX_REQUESTS_PER_HOUR = 5;
 const RATE_LIMIT_WINDOW_MS = 3_600_000;
-const NOTIFY_EMAILS = ["kehindeu13@gmail.com"];
-const RESEND_FROM = "Arthurite Festive <onboarding@resend.dev>";
 
 function corsHeaders(): Record<string, string> {
   const origin = Deno.env.get("FRONTEND_ORIGIN") || "*";
@@ -75,56 +73,6 @@ async function checkRateLimit(supabase: ReturnType<typeof createClient>, ip: str
   return true;
 }
 
-type WinnerNotification = {
-  winnerEmail: string;
-  winnerName: string;
-  socialPlatform: string;
-  socialHandle: string;
-  prizeName: string;
-  prizeType: string;
-  claimCode: string;
-};
-
-async function notifyAdminEmail(info: WinnerNotification): Promise<boolean> {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  if (!apiKey) {
-    console.error("RESEND_API_KEY is not configured in Edge Function secrets.");
-    return false;
-  }
-  const override = Deno.env.get("NOTIFY_EMAIL");
-  const recipients = override
-    ? override
-        .split(",")
-        .map((e) => e.trim())
-        .filter(Boolean)
-    : NOTIFY_EMAILS;
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {Authorization: `Bearer ${apiKey}`, "content-type": "application/json"},
-    body: JSON.stringify({
-      from: RESEND_FROM,
-      to: recipients,
-      subject: `New Festive Winner: ${info.prizeName} (${info.claimCode})`,
-      text: [
-        "A visitor just won the Arthurite Festive Gift Hunt!",
-        "",
-        `Winner Email: ${info.winnerEmail}`,
-        `Winner Name: ${info.winnerName || "(not provided)"}`,
-        `Social Platform: ${info.socialPlatform}`,
-        `Social Username: ${info.socialHandle}`,
-        `Prize Won: ${info.prizeName} (${info.prizeType})`,
-        `Claim Code: ${info.claimCode}`,
-        "",
-        "Please verify their post and reach out to them with their prize details.",
-      ].join("\n"),
-    }),
-  });
-  if (!res.ok) {
-    console.error("Resend API error:", res.status, await res.text());
-  }
-  return res.ok;
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, {status: 204, headers: corsHeaders()});
@@ -182,19 +130,6 @@ Deno.serve(async (req: Request) => {
       return errorResponse(409, "This email has already claimed a festive gift.", "duplicate_claim");
     }
     return errorResponse(410, "All festive prizes have been claimed!", "out_of_stock");
-  }
-
-  const emailSent = await notifyAdminEmail({
-    winnerEmail: email,
-    winnerName: name,
-    socialPlatform,
-    socialHandle,
-    prizeName: draw.prize_name,
-    prizeType: draw.prize_type,
-    claimCode: draw.claim_code,
-  });
-  if (emailSent) {
-    await supabase.from("festive_claims").update({email_sent: true}).eq("id", draw.claim_id);
   }
 
   return jsonResponse(200, {
