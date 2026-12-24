@@ -1,6 +1,6 @@
 const REQUIRED_PAGES = ["/", "/services", "/about", "/careers"] as const;
 const TRACKED_ROUTES = new Set<string>(REQUIRED_PAGES);
-const LUCKY_SPAWN_CHANCE = 0.1;
+const LUCKY_SPAWN_CHANCE = 0.4;
 
 const VISITED_PAGES_KEY = "visited_pages";
 const GIFT_UNLOCKED_KEY = "gift_unlocked";
