@@ -3,8 +3,10 @@ import {QueryClientProvider} from "@tanstack/react-query";
 import {HeadContent, Outlet, Scripts, createRootRouteWithContext} from "@tanstack/react-router";
 import {TanStackRouterDevtoolsPanel} from "@tanstack/react-router-devtools";
 import {TanStackDevtools} from "@tanstack/react-devtools";
+import {FestiveGiftBadge} from "#/components/festive/festive-gift-badge.tsx";
 import {NavigationBar} from "#/components/layout/navigation-bar.tsx";
 import {SiteFooter} from "#/components/layout/site-footer.tsx";
+import {useFestiveGift} from "#/hooks/use-festive-gift.ts";
 
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
@@ -42,10 +44,13 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootComponent() {
+  const {showGift} = useFestiveGift();
+
   return (
     <>
       <NavigationBar />
       <Outlet />
+      <FestiveGiftBadge visible={showGift} />
       <SiteFooter />
     </>
   );
