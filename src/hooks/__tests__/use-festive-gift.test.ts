@@ -55,8 +55,8 @@ describe("useFestiveGift", () => {
     expect(result.current.showGift).toBe(true);
   });
 
-  it("does not show the popup on the 4th page when the 40% luck roll misses", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.5);
+  it("does not show the popup on the 4th page when the 60% luck roll misses", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.65);
     window.sessionStorage.setItem("visited_pages", JSON.stringify(["/", "/services", "/careers"]));
     currentPathname = "/about";
     const {result} = renderHook(() => useFestiveGift());
