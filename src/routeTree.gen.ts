@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AwsManagedServicesRouteImport } from './routes/aws-managed-services'
 import { Route as BlogRouteRouteImport } from './routes/blog/route'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -39,6 +40,11 @@ const SlugRoute = SlugRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AwsManagedServicesRoute = AwsManagedServicesRouteImport.update({
+  id: '/aws-managed-services',
+  path: '/aws-managed-services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogRouteRoute = BlogRouteRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/services': typeof ServicesRouteRouteWithChildren
   '/$slug': typeof SlugRoute
   '/about': typeof AboutRoute
+  '/aws-managed-services': typeof AwsManagedServicesRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
   '/festive-win': typeof FestiveWinRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/about': typeof AboutRoute
+  '/aws-managed-services': typeof AwsManagedServicesRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
   '/festive-win': typeof FestiveWinRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/services': typeof ServicesRouteRouteWithChildren
   '/$slug': typeof SlugRoute
   '/about': typeof AboutRoute
+  '/aws-managed-services': typeof AwsManagedServicesRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
   '/festive-win': typeof FestiveWinRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/$slug'
     | '/about'
+    | '/aws-managed-services'
     | '/careers'
     | '/contact'
     | '/festive-win'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/about'
+    | '/aws-managed-services'
     | '/careers'
     | '/contact'
     | '/festive-win'
@@ -201,6 +212,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/$slug'
     | '/about'
+    | '/aws-managed-services'
     | '/careers'
     | '/contact'
     | '/festive-win'
@@ -220,6 +232,7 @@ export interface RootRouteChildren {
   ServicesRouteRoute: typeof ServicesRouteRouteWithChildren
   SlugRoute: typeof SlugRoute
   AboutRoute: typeof AboutRoute
+  AwsManagedServicesRoute: typeof AwsManagedServicesRoute
   CareersRoute: typeof CareersRoute
   ContactRoute: typeof ContactRoute
   FestiveWinRoute: typeof FestiveWinRoute
@@ -248,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aws-managed-services': {
+      id: '/aws-managed-services'
+      path: '/aws-managed-services'
+      fullPath: '/aws-managed-services'
+      preLoaderRoute: typeof AwsManagedServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog': {
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRouteRoute: ServicesRouteRouteWithChildren,
   SlugRoute: SlugRoute,
   AboutRoute: AboutRoute,
+  AwsManagedServicesRoute: AwsManagedServicesRoute,
   CareersRoute: CareersRoute,
   ContactRoute: ContactRoute,
   FestiveWinRoute: FestiveWinRoute,
