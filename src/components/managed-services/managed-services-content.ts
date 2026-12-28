@@ -178,7 +178,7 @@ export const MANAGED_CASE_STUDIES: readonly ManagedCaseStudy[] = [
 ];
 
 export const WHY_CHOOSE_MANAGED_POINTS: readonly string[] = [
-  "AWS Advanced Tier Partner, AWS Service Delivery Program",
+  "AWS Advanced Tier Partner",
   "15+ AWS Certified Professionals (Solutions Architect, Security Specialty, Database Specialty)",
   "65+ Cloud Solutions Delivered",
   "92% Customer Retention Rate",

@@ -29,7 +29,9 @@ describe("ManagedServicesPageView", () => {
     render(<ManagedServicesPageView />);
 
     expect(screen.getByRole("heading", {level: 1})).toHaveTextContent("AWS Managed Services, Built and Run by Arthurite Integrated");
-    expect(screen.getAllByText(/AWS Service Delivery Program/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/AWS Advanced Tier Partner/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/AWS Service Delivery Program/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/AWS Select Tier Partner/i)).not.toBeInTheDocument();
     expect(screen.getByText("See Our Work").closest("a")).toHaveAttribute("href", "#case-studies");
     expect(screen.getByText("Talk to Our Managed Services Team").closest("a")).toHaveAttribute("href", "/contact");
   });
