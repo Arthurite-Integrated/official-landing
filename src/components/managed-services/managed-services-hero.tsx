@@ -14,7 +14,7 @@ export function ManagedServicesHero() {
 
       <div className="mx-auto max-w-4xl text-center">
         <p className="inline-flex items-center rounded-full border border-primary/20 bg-primary/8 px-4 py-1.5 text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-          AWS Advanced Tier Partner · AWS Service Delivery Program
+          AWS Advanced Tier Partner
         </p>
 
         <h1 className="mt-7 text-4xl leading-[1.04] font-medium tracking-tighter text-balance text-foreground sm:text-6xl lg:text-7xl">
@@ -22,7 +22,7 @@ export function ManagedServicesHero() {
         </h1>
 
         <p className="mx-auto mt-7 max-w-2xl text-base leading-relaxed text-foreground/70 sm:text-lg md:text-xl">
-          We don&apos;t just migrate you to AWS — we run it for you. Arthurite Integrated is a Lagos-based AWS Select Tier Partner
+          We don&apos;t just migrate you to AWS — we run it for you. Arthurite Integrated is a Lagos-based AWS Advanced Tier Partner
           delivering end-to-end managed services: we design the architecture, build it, and then operate it around the clock so your team
           never has to.
         </p>
