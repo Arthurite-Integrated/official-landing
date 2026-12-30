@@ -66,7 +66,7 @@ export const FooterLinkGroups: readonly FooterLinkGroup[] = [
   },
 ];
 
-export const FooterOffices: readonly string[] = ["Lagos", "London", "Accra", "Qatar"];
+export const FooterOffices: readonly string[] = ["Lagos", "London", "Accra", "South Africa"];
 
 export const FooterSocials: readonly FooterSocial[] = [
   {icon: XLogo, name: "X", url: "https://x.com/Arthurite_IX"},
