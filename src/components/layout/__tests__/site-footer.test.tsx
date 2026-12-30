@@ -87,6 +87,13 @@ describe("SiteFooter", () => {
 
     expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} Arthurite Integrated`))).toBeInTheDocument();
   });
+
+  it("lists South Africa instead of Qatar in footer offices", () => {
+    render(<SiteFooter />);
+
+    expect(screen.getByText("South Africa")).toBeInTheDocument();
+    expect(screen.queryByText("Qatar")).not.toBeInTheDocument();
+  });
 });
 
 describe("FooterSocials", () => {
